@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ST_Disjoint en PostGIS | Relaciones espaciales</title>
+  <meta name="description" content="Página educativa sobre ST_Disjoint de PostGIS con ejemplo visual local de Bogotá D.C." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__content">
+      <p class="eyebrow">PostgreSQL + PostGIS · Relaciones espaciales</p>
+      <h1>Visualizador didáctico de <span>ST_Disjoint</span></h1>
+      <p class="hero__lead">
+        Una interfaz web estática para entender cuándo dos geometrías de Bogotá D.C. no tienen ningún punto en común.
+      </p>
+    </div>
+    <aside class="hero__badge" aria-label="Rol técnico">
+      <strong>DBA espacial</strong>
+      <span>Ingeniería Catastral y Geodesia</span>
+    </aside>
+  </header>
+
+  <main class="layout">
+    <section class="panel function-panel" aria-labelledby="function-title">
+      <div class="panel__heading">
+        <p class="section-label">Nombre función</p>
+        <h2 id="function-title">ST_Disjoint</h2>
+      </div>
+
+      <div class="code-pill" aria-label="firma de la función">
+        <code>boolean ST_Disjoint(geometry A, geometry B)</code>
+      </div>
+
+      <div class="description-box">
+        <p>
+          <strong>ST_Disjoint</strong> evalúa si dos geometrías están espacialmente separadas. Retorna
+          <strong>TRUE</strong> cuando la geometría A y la geometría B no comparten ningún punto: ni interior,
+          ni borde, ni vértice.
+        </p>
+        <p class="formula">ST_Disjoint(A, B) ⇔ A ∩ B = ∅</p>
+        <p>
+          Si las geometrías se cruzan, se tocan, se contienen o se solapan, entonces el resultado es
+          <strong>FALSE</strong>. En consultas grandes conviene filtrar con <code>NOT ST_Intersects(A, B)</code>,
+          porque PostGIS puede aprovechar mejor índices espaciales en ese predicado.
+        </p>
+      </div>
+
+      <div class="db-note">
+        <h3>Lectura como DBA espacial</h3>
+        <p>
+          Esta función es útil para encontrar elementos que quedan fuera de una zona de análisis, por ejemplo
+          equipamientos, manzanas, puntos de interés o eventos que no intersectan una localidad o sector catastral.
+        </p>
+      </div>
+    </section>
+
+    <section class="panel example-panel" aria-labelledby="example-title">
+      <div class="panel__heading panel__heading--row">
+        <div>
+          <p class="section-label">Ejemplo visual</p>
+          <h2 id="example-title">Bogotá D.C. · Chapinero frente a otras geometrías</h2>
+        </div>
+        <div class="result-chip" id="result-chip" aria-live="polite">Calculando…</div>
+      </div>
+
+      <div class="map-shell">
+        <div class="map-toolbar" aria-label="Controles del mapa">
+          <button class="tool-button" id="fit-view" type="button">Ajustar vista</button>
+          <button class="tool-button" id="toggle-bbox" type="button" aria-pressed="false">Mostrar cajas</button>
+          <button class="tool-button" id="reset-case" type="button">Caso inicial</button>
+        </div>
+        <svg id="map" role="img" aria-label="Mapa didáctico de Bogotá para ST_Disjoint" viewBox="0 0 940 620">
+          <rect class="map-bg" x="0" y="0" width="940" height="620" rx="24"></rect>
+          <g id="map-viewport"></g>
+        </svg>
+        <div class="map-tooltip" id="map-tooltip" hidden></div>
+      </div>
+
+      <div class="case-grid" id="case-list" aria-label="Casos de comparación"></div>
+
+      <article class="interpretation" aria-labelledby="interpretation-title">
+        <h3 id="interpretation-title">Interpretación del caso seleccionado</h3>
+        <p id="case-description">Selecciona una geometría para comparar.</p>
+        <dl class="result-details">
+          <div>
+            <dt>Geometría A</dt>
+            <dd id="geom-a-name">Chapinero simplificado</dd>
+          </div>
+          <div>
+            <dt>Geometría B</dt>
+            <dd id="geom-b-name">—</dd>
+          </div>
+          <div>
+            <dt>Resultado lógico</dt>
+            <dd id="logic-result">—</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="panel sql-panel" aria-labelledby="sql-title">
+      <div class="panel__heading panel__heading--row">
+        <div>
+          <p class="section-label">Consulta PostgreSQL/PostGIS</p>
+          <h2 id="sql-title">Cómo se leería en base de datos espacial</h2>
+        </div>
+        <button class="copy-button" id="copy-sql" type="button">Copiar SQL</button>
+      </div>
+      <pre class="sql-code"><code id="sql-code">-- Selecciona un caso en el mapa para generar la consulta.</code></pre>
+      <p class="sql-caption">
+        Para análisis oficial se recomienda cargar el GeoJSON de localidades en PostGIS, validar SRID, crear índices GiST y usar
+        <code>NOT ST_Intersects</code> cuando el objetivo sea listar geometrías disjuntas de forma más eficiente.
+      </p>
+    </section>
+
+    <section class="panel source-panel" aria-labelledby="source-title">
+      <p class="section-label">Fuente y alcance</p>
+      <h2 id="source-title">Datos locales, sin consumo de APIs</h2>
+      <p>
+        La página carga un archivo local ubicado en <code>data/bogota_disjoint_demo.js</code> y deja disponible el GeoJSON equivalente en
+        <code>data/bogota_disjoint_demo.geojson</code>. Las geometrías son una muestra didáctica simplificada para que el repositorio sea liviano y funcione en GitHub Pages.
+      </p>
+      <p>
+        La fuente oficial recomendada para reemplazar la muestra es el conjunto <strong>Localidad. Bogotá D.C.</strong> de Datos Abiertos Bogotá/IDECA,
+        disponible como GeoJSON, SHP, GPKG y otros formatos.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Desarrollado como página estática HTML + CSS + JavaScript para explicar funciones espaciales de PostGIS.</p>
+  </footer>
+
+  <script src="data/bogota_disjoint_demo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
